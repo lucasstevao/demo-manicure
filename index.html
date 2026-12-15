@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Lumière Nails · Nail Studio &amp; Agendamento Online</title>
+  <meta name="description" content="Atelier Lumière Nails no Jardim Aurora, São Paulo. Alongamento em fibra de vidro, banho de gel, esmaltação perolada e cutilagem com esterilização 100% em autoclave." />
+
+  <!-- Google Fonts: Cormorant Garamond (editorial) + Plus Jakarta Sans (interface) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet.js CSS (Mapa Escuro Interativo sem chave de API) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            creamAlt: '#F3EDE4',
+            marble: '#F6F4F0',
+            travertine: '#E8DFD3',
+            nudePink: '#E7CFC8',
+            gold: '#B6966C',
+            goldDark: '#9A7B52',
+            graphite: '#2C2623',
+            muted: '#6E655F',
+            taupeFooter: '#5C5957'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            editorial: '0 22px 54px -22px rgba(44, 38, 35, 0.14)',
+            card: '0 4px 18px -6px rgba(44, 38, 35, 0.07)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #2C2623;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Textura sutil de mármore claro para a seção SOBRE NÓS */
+    .marble-texture {
+      background-color: #F6F4F0;
+      background-image:
+        radial-gradient(ellipse at 16% 20%, rgba(232, 223, 211, 0.6) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 75%, rgba(231, 207, 200, 0.28) 0%, transparent 52%),
+        radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.72) 0%, transparent 62%);
+    }
+
+    /* Moldura em arco alto encostada rente à base */
+    .arch-frame {
+      border-radius: 999px 999px 0 0;
+    }
+
+    /* Ocultar barra de rolagem mantendo scroll horizontal fluido */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Ajustes visuais do Popup do Leaflet */
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px !important;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28) !important;
+      padding: 2px !important;
+    }
+    .leaflet-popup-content {
+      margin: 10px 14px !important;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+    }
+    .leaflet-container {
+      background: #1C1C1C !important;
+      z-index: 10;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold/25 selection:text-graphite overflow-x-hidden">
+
+  <!-- ==================== 1. HEADER STICKY CLEAN ==================== -->
+  <header class="sticky top-0 z-40 bg-cream/92 backdrop-blur-md border-b border-travertine/75">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Marca -->
+      <a href="#topo" class="flex flex-col leading-none group">
+        <span class="font-serif text-xl sm:text-2xl font-semibold tracking-[0.22em] text-graphite uppercase">
+          ATELIER LUMIÈRE
+        </span>
+        <span class="text-[9px] sm:text-[10px] font-medium tracking-[0.36em] text-gold uppercase mt-1">
+          NAIL STUDIO
+        </span>
+      </a>
+
+      <!-- Links Desktop -->
+      <nav class="hidden lg:flex items-center gap-8 text-xs font-medium tracking-widest uppercase text-muted">
+        <a href="#trabalhos" class="hover:text-graphite transition-colors">Portfólio</a>
+        <a href="#agendar" class="hover:text-graphite transition-colors">Serviços</a>
+        <a href="#avaliacoes" class="hover:text-graphite transition-colors">Avaliações</a>
+        <a href="#sobre-nos" class="hover:text-graphite transition-colors">Sobre Nós</a>
+      </nav>
+
+      <!-- CTA + Menu Mobile -->
+      <div class="flex items-center gap-2.5">
+        <a href="#agendar" class="inline-flex items-center gap-2 bg-graphite hover:bg-goldDark text-cream text-xs sm:text-sm font-medium px-5 py-2.5 rounded-full transition-colors shadow-sm">
+          <span>Agendar</span>
+        </a>
+        <button id="btn-mobile-menu" type="button" aria-label="Abrir menu" class="lg:hidden w-10 h-10 rounded-full border border-travertine bg-white/80 flex items-center justify-center text-graphite">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-travertine/70 bg-cream/98 backdrop-blur-md px-6 py-4">
+      <nav class="flex flex-col gap-3 text-xs font-semibold tracking-widest uppercase text-graphite">
+        <a href="#trabalhos" class="mobile-nav-link py-2 border-b border-travertine/50">Portfólio</a>
+        <a href="#agendar" class="mobile-nav-link py-2 border-b border-travertine/50">Serviços &amp; Agendar</a>
+        <a href="#avaliacoes" class="mobile-nav-link py-2 border-b border-travertine/50">Avaliações</a>
+        <a href="#sobre-nos" class="mobile-nav-link py-2 border-b border-travertine/50">Sobre Nós</a>
+        <a href="#localizacao" class="mobile-nav-link py-2">Localização</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HERO EDITORIAL ==================== -->
+  <section id="topo" class="relative min-h-[82vh] sm:min-h-[86vh] flex items-center overflow-hidden bg-graphite">
+    <!-- Foto do Studio (carregamento inteligente: salao) -->
+    <img
+      id="hero-studio-img"
+      data-smart-img="salao"
+      data-fallback-label="Atelier Lumiere - Salao (img/salao.jpeg)"
+      alt="Interior sofisticado do Atelier Lumière Nails em tons creme, travertino e dourado champanhe"
+      class="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
+    />
+
+    <!-- Overlays quentes para leitura editorial -->
+    <div class="absolute inset-0 bg-gradient-to-r from-[#2C2623]/82 via-[#2C2623]/56 to-[#2C2623]/20"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#2C2623]/65 via-transparent to-[#2C2623]/25"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 w-full">
+      <div class="max-w-2xl text-cream">
+        <!-- Badge de avaliação + Bairro -->
+        <div class="flex flex-wrap items-center gap-2.5 mb-6">
+          <a href="#avaliacoes" class="inline-flex items-center gap-2 bg-cream/15 backdrop-blur-md border border-cream/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-cream hover:bg-cream/25 transition-colors">
+            <span class="text-[#E7C28E] tracking-tight">4.9 ★</span>
+            <span class="opacity-60">•</span>
+            <span class="text-cream/90">128 avaliações</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 bg-cream/10 backdrop-blur-md border border-cream/20 px-3.5 py-1.5 rounded-full text-xs text-cream/90">
+            Jardim Aurora, São Paulo
+          </span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-6xl lg:text-[64px] font-medium leading-[1.08] tracking-tight mb-5">
+          Beleza atemporal, <em class="italic font-normal text-[#F2DFC8]">naturalidade</em> e cuidado em cada detalhe.
+        </h1>
+
+        <p class="text-cream/85 text-sm sm:text-base lg:text-lg font-light leading-relaxed max-w-xl mb-8">
+          Especialistas em alongamento em fibra de vidro, banho de gel e esmaltação perolada com esterilização 100% em autoclave e atendimento com hora marcada.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3.5">
+          <a href="#agendar" class="inline-flex items-center justify-center gap-2.5 bg-gold hover:bg-goldDark text-white font-medium px-7 py-4 rounded-full shadow-lg transition-all active:scale-[0.98] text-sm tracking-wide">
+            <span>Agendar Horário</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+          <a href="#trabalhos" class="inline-flex items-center justify-center gap-2 bg-cream/12 hover:bg-cream/22 backdrop-blur-md text-cream border border-cream/35 font-medium px-7 py-4 rounded-full transition-colors text-sm tracking-wide">
+            <span>Ver Portfólio</span>
+          </a>
+        </div>
+
+        <div class="mt-10 pt-6 border-t border-cream/20 flex flex-wrap gap-x-6 gap-y-2 text-xs text-cream/80 font-light tracking-wide">
+          <span>✦ Esterilização 100% Autoclave</span>
+          <span>✦ Géis Hipoalergênicos</span>
+          <span>✦ Confirmação rápida via WhatsApp</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. PORTFÓLIO ('NOSSOS TRABALHOS') ==================== -->
+  <section id="trabalhos" class="py-16 sm:py-24 bg-cream">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">Curadoria Editorial</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-medium text-graphite uppercase tracking-wide mt-2">
+            NOSSOS TRABALHOS
+          </h2>
+        </div>
+        <p class="text-sm text-muted max-w-md leading-relaxed">
+          Acabamentos ultrafinos, brilho espelhado e alta durabilidade. Clique em <strong class="text-graphite font-semibold">Quero esse procedimento</strong> para já pré-selecionar no agendador.
+        </p>
+      </div>
+
+      <!-- Filtros -->
+      <div id="portfolio-filters" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-8">
+        <!-- Renderizado via JS -->
+      </div>
+
+      <!-- Grid Fotográfico 4:5 -->
+      <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Renderizado via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. AVALIAÇÕES DE CLIENTES ==================== -->
+  <section id="avaliacoes" class="py-16 sm:py-24 bg-creamAlt border-t border-travertine/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">Experiência Real</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-medium text-graphite uppercase tracking-wide mt-2">
+            AVALIAÇÕES
+          </h2>
+        </div>
+        <div class="inline-flex items-center gap-2.5 bg-white border border-travertine px-4 py-2.5 rounded-full shadow-card self-start md:self-auto">
+          <span class="text-gold text-sm tracking-tight">★★★★★</span>
+          <span class="font-bold text-graphite text-sm">4.9</span>
+          <span class="text-xs text-muted">128 avaliações no Google</span>
+        </div>
+      </div>
+
+      <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Renderizado via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. AGENDADOR INTERATIVO (#agendar) ==================== -->
+  <section id="agendar" class="py-16 sm:py-24 bg-cream border-t border-travertine/70">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-10">
+        <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">Reserva Online</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-medium text-graphite uppercase tracking-wide mt-2">
+          AGENDE SEU HORÁRIO
+        </h2>
+        <p class="text-sm text-muted mt-3 max-w-lg mx-auto">
+          Escolha seus procedimentos, consulte os horários livres sincronizados e finalize sua confirmação direto pelo WhatsApp, sem precisar criar conta.
+        </p>
+      </div>
+
+      <!-- Card principal -->
+      <div class="bg-white border border-travertine rounded-3xl shadow-editorial overflow-hidden">
+        <!-- Barra de Progresso -->
+        <div class="bg-cream/90 border-b border-travertine/80 px-5 sm:px-8 py-4">
+          <div class="flex items-center justify-between text-xs font-semibold text-muted mb-2.5">
+            <span id="step-indicator-label" class="text-graphite tracking-wide">Etapa 1 de 4 · Serviços</span>
+            <span id="step-indicator-percent" class="text-gold font-bold">25%</span>
+          </div>
+          <div class="w-full h-1.5 bg-travertine/70 rounded-full overflow-hidden">
+            <div id="step-progress-bar" class="h-full bg-gold rounded-full transition-all duration-300" style="width: 25%"></div>
+          </div>
+        </div>
+
+        <!-- Conteúdo Dinâmico -->
+        <div id="booking-step-container" class="p-5 sm:p-8">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Rodapé do Agendador -->
+        <div id="booking-footer-bar" class="bg-cream border-t border-travertine/80 px-5 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div id="booking-summary-text" class="text-xs sm:text-sm text-muted">
+            Selecione pelo menos 1 serviço para continuar.
+          </div>
+          <div class="flex items-center gap-2.5 justify-end">
+            <button id="btn-prev-step" type="button" class="hidden px-4 py-2.5 rounded-full border border-travertine bg-white hover:bg-creamAlt text-graphite text-xs sm:text-sm font-semibold transition-colors">
+              Voltar
+            </button>
+            <button id="btn-next-step" type="button" disabled class="flex-1 sm:flex-none px-6 py-2.5 rounded-full bg-graphite hover:bg-goldDark disabled:bg-travertine disabled:text-muted disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-[0.98]">
+              Continuar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. SEÇÃO 'SOBRE NÓS' (ARCO ENCOSTADO NO MAPA) ==================== -->
+  <section id="sobre-nos" class="marble-texture pt-16 sm:pt-24 pb-0 border-t border-travertine/60 overflow-hidden">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-end">
+        <!-- Coluna Esquerda: Foto salao em moldura de ARCO alto encostando na borda inferior (zero margem embaixo) -->
+        <div class="md:col-span-5 flex justify-center md:justify-end self-end order-2 md:order-1 m-0 p-0">
+          <div class="w-full max-w-[360px] h-[420px] sm:h-[470px] arch-frame overflow-hidden shadow-editorial bg-travertine m-0">
+            <img
+              id="about-studio-img"
+              data-smart-img="salao"
+              data-fallback-label="Atelier Lumiere - Salao (img/salao.jpeg)"
+              alt="Ambiente acolhedor do Atelier Lumière Nails"
+              class="w-full h-full object-cover object-center block"
+            />
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Texto Editorial SOBRE NÓS -->
+        <div class="md:col-span-7 pb-8 md:pb-16 order-1 md:order-2">
+          <h2 class="font-serif text-4xl sm:text-5xl font-medium text-graphite uppercase tracking-[0.06em] mb-6">
+            SOBRE NÓS
+          </h2>
+
+          <div class="space-y-4 text-sm text-muted leading-relaxed font-normal">
+            <p>
+              Sabemos que cada pessoa busca muito mais do que um simples serviço de beleza: busca um espaço onde possa se sentir acolhida, valorizada e renovada. Por isso, criamos o <strong class="text-graphite font-medium">Atelier Lumière Nails</strong>, um verdadeiro refúgio no Jardim Aurora, em São Paulo, onde elegância e bem-estar caminham lado a lado.
+            </p>
+            <p>
+              Nosso espaço foi pensado para proporcionar uma experiência completa, indo muito além da estética. Aqui, cada detalhe — da arquitetura suave em travertino à iluminação acolhedora — é cuidadosamente planejado para que você se sinta tranquila, confiante e feliz.
+            </p>
+            <p>
+              Seguimos protocolos rigorosos de biossegurança com esterilização 100% em autoclave e utilizamos exclusivamente géis hipoalergênicos de alta performance. Cada procedimento respeita a saúde da sua unha natural e garante acabamento fino e duradouro.
+            </p>
+            <p>
+              Nosso compromisso com a excelência e a pontualidade é o que nos tornou referência em nail design. No Atelier Lumière Nails, você encontra um ambiente sofisticado, privativo e preparado para cuidar de você com toda a atenção que merece.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. MAPA ESCURO FULL-WIDTH (LEAFLET + CARTODB DARK MATTER) ==================== -->
+  <section id="localizacao" class="relative w-full h-[420px] bg-[#1C1C1C]">
+    <!-- Container do Mapa Leaflet -->
+    <div id="lumiere-map" class="w-full h-full"></div>
+
+    <!-- Botão superior esquerdo: Alternar Mapa Escuro / Mapa Claro -->
+    <div class="absolute top-4 left-4 z-[400] flex items-center bg-white rounded-md shadow-md overflow-hidden border border-black/15 text-xs font-medium">
+      <button id="btn-map-dark" type="button" class="px-3.5 py-2 bg-graphite text-white transition-colors">
+        Mapa Escuro
+      </button>
+      <button id="btn-map-light" type="button" class="px-3.5 py-2 bg-white text-graphite hover:bg-cream transition-colors">
+        Mapa Claro
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 8. FAIXA BRANCA DE ENDEREÇO E HORÁRIO ==================== -->
+  <section class="bg-white py-14 sm:py-16 border-b border-travertine/50">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-10 sm:gap-12 text-center">
+        <div>
+          <h3 class="font-serif text-lg sm:text-xl font-medium uppercase tracking-[0.14em] text-gold mb-3">
+            ENDEREÇO
+          </h3>
+          <p class="text-xs sm:text-sm text-graphite leading-relaxed">
+            Av. das Flores, 480 — Sala 12<br />
+            Jardim Aurora, São Paulo - SP
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-serif text-lg sm:text-xl font-medium uppercase tracking-[0.14em] text-gold mb-3">
+            HORÁRIO
+          </h3>
+          <p class="text-xs sm:text-sm text-graphite leading-relaxed">
+            De segunda a sábado<br />
+            das 09:00 às 19:00
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 9. RODAPÉ TAUPE ESCURO (#5C5957) ==================== -->
+  <footer class="bg-taupeFooter text-white/90 py-14 pb-24 sm:pb-14">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
+      <div>
+        <p class="font-serif text-2xl sm:text-3xl font-medium tracking-[0.34em] uppercase text-white">
+          ATELIER LUMIÈRE
+        </p>
+        <p class="text-[9px] tracking-[0.38em] uppercase text-white/65 mt-1">
+          BEAUTY &amp; NAIL DESIGN
+        </p>
+      </div>
+
+      <p class="text-xs sm:text-sm text-white/85 max-w-lg mx-auto leading-relaxed font-light">
+        Venha descobrir o melhor da beleza no Atelier Lumière Nails, onde cada detalhe é pensado para realçar sua essência.
+      </p>
+
+      <div class="pt-1 space-y-1">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/95">CONTATO</p>
+        <p class="text-xs sm:text-sm text-white/85">WhatsApp: (11) 99999-0000</p>
+      </div>
+
+      <div class="flex items-center justify-center gap-4 pt-1">
+        <a
+          href="https://wa.me/5511999990000"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp Atelier Lumière Nails"
+          class="w-9 h-9 rounded-full border border-white/25 hover:border-white/70 flex items-center justify-center text-white/85 hover:text-white transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21l1.65-3.8a9 9 0 113.4 2.9L3 21z" />
+          </svg>
+        </a>
+        <a
+          href="https://instagram.com/atelierlumierenails"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram @atelierlumierenails"
+          class="w-9 h-9 rounded-full border border-white/25 hover:border-white/70 flex items-center justify-center text-white/85 hover:text-white transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
+          </svg>
+        </a>
+      </div>
+
+      <p class="text-[11px] text-white/70">@atelierlumierenails</p>
+
+      <div class="pt-4 border-t border-white/15 text-[11px] text-white/60 tracking-wide">
+        Atelier Lumière Nails | 2026
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== TOAST DE FEEDBACK (Substitui alert) ==================== -->
+  <div id="toast-container" class="fixed top-24 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ==================== BOTÃO FLUTUANTE WHATSAPP (INFERIOR DIREITO) ==================== -->
+  <a
+    href="https://wa.me/5511999990000?text=Ol%C3%A1!%20Vim%20pelo%20site%20do%20Atelier%20Lumi%C3%A8re%20Nails%20e%20gostaria%20de%20informa%C3%A7%C3%B5es."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="fixed bottom-4 right-4 z-40 bg-[#1F1D1C] hover:bg-graphite text-white text-xs font-medium tracking-wider px-5 py-3 rounded-sm shadow-lg border border-white/10 transition-all hover:opacity-95"
+  >
+    WhatsApp
+  </a>
+
+  <!-- ==================== BOTÃO FLUTUANTE PAINEL DEV (INFERIOR ESQUERDO) ==================== -->
+  <button id="btn-open-dev" type="button" class="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 bg-white/95 hover:bg-cream text-graphite text-xs font-semibold px-3.5 py-2.5 rounded-full shadow-lg border border-travertine transition-all active:scale-95">
+    <span>⚙</span>
+    <span>Testar Backend &amp; Fotos</span>
+  </button>
+
+  <!-- ==================== 10. MODAL PAINEL DEV & PRÉ-CARREGADOR DE FOTOS ==================== -->
+  <div id="dev-modal-backdrop" class="fixed inset-0 z-50 bg-graphite/55 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl border border-travertine shadow-2xl flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-5 py-4 bg-graphite text-cream flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <span>⚙</span> Painel Dev · Backend Simulado &amp; Fotos Locais
+          </h3>
+          <p class="text-[11px] text-cream/70">Teste Solo/Salão, conflitos, JSON do Worker e carregue suas 4 fotos</p>
+        </div>
+        <button id="btn-close-dev" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-sm">
+        <!-- Pré-carregador local das 4 fotos -->
+        <div class="p-4 rounded-2xl bg-cream border border-travertine space-y-3">
+          <div>
+            <p class="font-semibold text-graphite text-xs uppercase tracking-wider">1. Pré-visualizar Fotos Locais (URL.createObjectURL)</p>
+            <p class="text-[11px] text-muted mt-1">
+              No GitHub, basta colocar <code>salao</code>, <code>unha_sem_brilho</code>, <code>unha_com_brilho</code> e <code>caneca</code> na pasta <code>img/</code> ou na raiz. Para testar agora no preview, selecione os arquivos abaixo:
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <label class="block p-2.5 rounded-xl bg-white border border-travertine cursor-pointer hover:border-gold transition-colors">
+              <span class="font-semibold text-graphite block mb-1">salao (Hero + Sobre Nós)</span>
+              <input type="file" accept="image/*" data-upload-key="salao" class="dev-photo-input w-full text-[11px] text-muted" />
+            </label>
+            <label class="block p-2.5 rounded-xl bg-white border border-travertine cursor-pointer hover:border-gold transition-colors">
+              <span class="font-semibold text-graphite block mb-1">unha_sem_brilho (Francesinha)</span>
+              <input type="file" accept="image/*" data-upload-key="unha_sem_brilho" class="dev-photo-input w-full text-[11px] text-muted" />
+            </label>
+            <label class="block p-2.5 rounded-xl bg-white border border-travertine cursor-pointer hover:border-gold transition-colors">
+              <span class="font-semibold text-graphite block mb-1">unha_com_brilho (Folha de Ouro)</span>
+              <input type="file" accept="image/*" data-upload-key="unha_com_brilho" class="dev-photo-input w-full text-[11px] text-muted" />
+            </label>
+            <label class="block p-2.5 rounded-xl bg-white border border-travertine cursor-pointer hover:border-gold transition-colors">
+              <span class="font-semibold text-graphite block mb-1">caneca (Perolado)</span>
+              <input type="file" accept="image/*" data-upload-key="caneca" class="dev-photo-input w-full text-[11px] text-muted" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Solo vs Salão -->
+        <div class="p-4 rounded-2xl bg-cream border border-travertine">
+          <p class="font-semibold text-graphite text-xs uppercase tracking-wider mb-2">2. Modo Manicure Solo vs. Salão</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="dev-mode-solo" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-all">
+              Manicure Solo (1 agenda)
+            </button>
+            <button id="dev-mode-salon" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-all">
+              Salão (3 profissionais)
+            </button>
+          </div>
+        </div>
+
+        <!-- Simular Conflito -->
+        <div class="p-4 rounded-2xl bg-cream border border-travertine flex items-start justify-between gap-3">
+          <div>
+            <p class="font-semibold text-graphite text-xs uppercase tracking-wider">3. Simular Conflito Simultâneo</p>
+            <p class="text-[11px] text-muted mt-1">
+              Força a checagem dupla do backend a recusar a pré-reserva na etapa final.
+            </p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+            <input id="dev-simulate-conflict" type="checkbox" class="sr-only peer" />
+            <div class="w-10 h-6 bg-travertine rounded-full peer peer-checked:bg-gold transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
+        </div>
+
+        <!-- Agenda Simulada + Limpar [PENDENTE] -->
+        <div class="p-4 rounded-2xl bg-cream border border-travertine">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div>
+              <p class="font-semibold text-graphite text-xs uppercase tracking-wider">4. Agenda Simulada (FreeBusy + [PENDENTE])</p>
+              <span id="dev-calendar-label" class="text-[11px] font-mono text-goldDark"></span>
+            </div>
+            <button id="dev-clear-pending" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white border border-travertine hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors">
+              Limpar [PENDENTE]
+            </button>
+          </div>
+          <div id="dev-busy-list" class="space-y-1.5 text-xs">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- JSON do POST /api/reservar -->
+        <div class="p-4 rounded-2xl bg-graphite text-cream">
+          <div class="flex items-center justify-between mb-2">
+            <p class="font-semibold text-xs uppercase tracking-wider text-nudePink">5. JSON POST /api/reservar</p>
+            <span class="text-[10px] font-mono text-white/60">Pronto p/ Cloudflare Worker</span>
+          </div>
+          <pre id="dev-payload-json" class="text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet.js Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- ==================== JAVASCRIPT: SMART IMAGES + CONFIG + BOOKINGAPI + MAPA ==================== -->
+  <script>
+    /* ============================================================================
+       1. CONFIGURAÇÃO CENTRALIZADA (STUDIO_CONFIG)
+    ============================================================================ */
+    const STUDIO_CONFIG = {
+      id: 'atelier_lumiere_nails',
+      nome: 'Atelier Lumière Nails',
+      whatsapp: '5511999990000',
+      instagram: '@atelierlumierenails',
+      endereco: 'Av. das Flores, 480 — Sala 12, Jardim Aurora, São Paulo - SP',
+      coordenadas: [-23.5614, -46.6559], // Coordenadas fictícias em São Paulo
+      bufferLimpezaMin: 15,
+      antecedenciaMinimaHoras: 2,
+      diasAgenda: 15,
+      ttlPendenteMin: 45,
+
+      // Mapeamento exato dos nomes-base salvos pelo usuário
+      imagens: {
+        salao: 'salao',
+        unha_sem_brilho: 'unha_sem_brilho',
+        unha_com_brilho: 'unha_com_brilho',
+        caneca: 'caneca'
+      },
+
+      // Expediente: Segunda (1) a Sábado (6), 09:00 às 19:00, almoço 12:00-13:00
+      expediente: {
+        0: null,
+        1: { inicio: '09:00', fim: '19:00', almocoInicio: '12:00', almocoFim: '13:00' },
+        2: { inicio: '09:00', fim: '19:00', almocoInicio: '12:00', almocoFim: '13:00' },
+        3: { inicio: '09:00', fim: '19:00', almocoInicio: '12:00', almocoFim: '13:00' },
+        4: { inicio: '09:00', fim: '19:00', almocoInicio: '12:00', almocoFim: '13:00' },
+        5: { inicio: '09:00', fim: '19:00', almocoInicio: '12:00', almocoFim: '13:00' },
+        6: { inicio: '09:00', fim: '19:00', almocoInicio: '12:00', almocoFim: '13:00' }
+      },
+
+      // Profissionais (1 no modo Solo; 3 no modo Salão com calendar_id próprios)
+      profissionais: [
+        {
+          id: 'pro_clara',
+          nome: 'Clara Monteiro',
+          especialidade: 'Fibra de Vidro & Micro Francesinha',
+          iniciais: 'CM',
+          calendar_id: 'clara.lumiere@atelierlumiere.com.br'
+        },
+        {
+          id: 'pro_sofia',
+          nome: 'Sofia Rezende',
+          especialidade: 'Banho de Gel & Folha de Ouro',
+          iniciais: 'SR',
+          calendar_id: 'sofia.lumiere@atelierlumiere.com.br'
+        },
+        {
+          id: 'pro_helena',
+          nome: 'Helena Duarte',
+          especialidade: 'Esmaltação em Gel & Spa dos Pés',
+          iniciais: 'HD',
+          calendar_id: 'helena.lumiere@atelierlumiere.com.br'
+        }
+      ],
+
+      // Catálogo de Serviços
+      servicos: [
+        {
+          id: 'srv_fibra',
+          categoria: 'Alongamento',
+          nome: 'Alongamento em Gel Nude Leitoso',
+          descricao: 'Estrutura ultrafina com curvatura natural e acabamento nude leitoso ou micro francesinha.',
+          duracaoMin: 150,
+          preco: 195,
+          exigeSinal: true,
+          valorSinal: 30
+        },
+        {
+          id: 'srv_manutencao',
+          categoria: 'Alongamento',
+          nome: 'Manutenção de Alongamento',
+          descricao: 'Nivelamento do crescimento, renovação estrutural e nova esmaltação em gel.',
+          duracaoMin: 105,
+          preco: 135,
+          exigeSinal: true,
+          valorSinal: 30
+        },
+        {
+          id: 'srv_banho_gel',
+          categoria: 'Banho de Gel',
+          nome: 'Banho de Gel Rosa Quartzo',
+          descricao: 'Blindagem sobre a unha natural com brilho espelhado e opção de folha de ouro minimalista.',
+          duracaoMin: 90,
+          preco: 120,
+          exigeSinal: false,
+          valorSinal: 0
+        },
+        {
+          id: 'srv_esmaltacao',
+          categoria: 'Esmaltação',
+          nome: 'Esmaltação em Gel Perolada',
+          descricao: 'Cutilagem delicada + esmaltação em gel nude champanhe com efeito perolado.',
+          duracaoMin: 60,
+          preco: 85,
+          exigeSinal: false,
+          valorSinal: 0
+        },
+        {
+          id: 'srv_spa_pes',
+          categoria: 'Esmaltação',
+          nome: 'Spa dos Pés & Pedicure',
+          descricao: 'Esfoliação suave, hidratação profunda, cutilagem 100% autoclave e esmaltação.',
+          duracaoMin: 50,
+          preco: 70,
+          exigeSinal: false,
+          valorSinal: 0
+        }
+      ],
+
+      // Portfólio mapeado para os 4 nomes-base exatos
+      portfolio: [
+        {
+          id: 'port_francesinha',
+          categoria: 'Alongamento',
+          tag: 'Alongamento',
+          titulo: 'Alongamento Nude & Micro Francesinha',
+          meta: '2h30 · a partir de R$ 195',
+          servicoId: 'srv_fibra',
+          imageBase: 'unha_sem_brilho',
+          alt: 'Alongamento em gel nude leitoso com micro francesinha delicada'
+        },
+        {
+          id: 'port_ouro',
+          categoria: 'Banho de Gel',
+          tag: 'Banho de Gel',
+          titulo: 'Rosa Quartzo & Folha de Ouro',
+          meta: '1h30 · a partir de R$ 120',
+          servicoId: 'srv_banho_gel',
+          imageBase: 'unha_com_brilho',
+          alt: 'Banho de gel rosa quartzo com detalhes minimalistas em folha de ouro'
+        },
+        {
+          id: 'port_perolado',
+          categoria: 'Esmaltação',
+          tag: 'Esmaltação',
+          titulo: 'Nude Champanhe Perolado',
+          meta: '1h · a partir de R$ 85',
+          servicoId: 'srv_esmaltacao',
+          imageBase: 'caneca',
+          alt: 'Esmaltação em gel nude champanhe com acabamento perolado'
+        },
+        {
+          id: 'port_studio',
+          categoria: 'Esmaltação',
+          tag: 'Experiência Studio',
+          titulo: 'Ritual Spa & Atendimento Privativo',
+          meta: '50 min · a partir de R$ 70',
+          servicoId: 'srv_spa_pes',
+          imageBase: 'salao',
+          alt: 'Interior sofisticado do Atelier Lumière Nails'
+        }
+      ],
+
+      // Avaliações reais simuladas
+      avaliacoes: [
+        {
+          nome: 'Mariana Costa',
+          tempo: 'há 2 semanas',
+          destaque: 'Durabilidade do Gel',
+          texto: 'Fiz o alongamento nude com micro francesinha e completei 28 dias sem nenhum descolamento. Acabamento finíssimo e natural.'
+        },
+        {
+          nome: 'Juliana Siqueira',
+          tempo: 'há 3 semanas',
+          destaque: 'Biossegurança',
+          texto: 'Tudo 100% esterilizado em autoclave e aberto na minha frente. Ambiente impecável, silencioso e super acolhedor.'
+        },
+        {
+          nome: 'Fernanda Oliveira',
+          tempo: 'há 1 mês',
+          destaque: 'Cutilagem Delicada',
+          texto: 'Cutilagem impecável sem machucar nada! O banho de gel rosa quartzo com folha de ouro ficou extremamente elegante.'
+        },
+        {
+          nome: 'Beatriz Almeida',
+          tempo: 'há 1 mês',
+          destaque: 'Pontualidade',
+          texto: 'Atendimento pontualíssimo e agendamento super fácil pelo site. A esmaltação perolada nude champanhe é a minha favorita.'
+        }
+      ]
+    };
+
+    /* ============================================================================
+       2. CARREGAMENTO INTELIGENTE DE IMAGENS (attachSmartImage)
+       Testa automaticamente img/ e raiz com extensões .jpeg, .jpg, .png, .webp
+    ============================================================================ */
+    const customUploadedImages = {}; // Armazena ObjectURLs carregados no Painel Dev
+
+    function attachSmartImage(imgEl, baseName, fallbackLabel) {
+      if (!imgEl || !baseName) return;
+
+      // Se o usuário já selecionou essa imagem no Painel Dev, aplica na hora
+      if (customUploadedImages[baseName]) {
+        imgEl.onerror = null;
+        imgEl.src = customUploadedImages[baseName];
+        return;
+      }
+
+      const candidates = [
+        `img/${baseName}.jpeg`,
+        `img/${baseName}.jpg`,
+        `img/${baseName}.png`,
+        `img/${baseName}.webp`,
+        `${baseName}.jpeg`,
+        `${baseName}.jpg`,
+        `${baseName}.png`,
+        `${baseName}.webp`
+      ];
+
+      let index = 0;
+
+      function tryNext() {
+        if (index < candidates.length) {
+          imgEl.src = candidates[index];
+          index += 1;
+        } else {
+          // Fallback editorial elegante em creme/travertino
+          imgEl.onerror = null;
+          const label = encodeURIComponent(fallbackLabel || `img/${baseName}.jpeg`);
+          imgEl.src = `https://placehold.co/900x1100/E8DFD3/2C2623?text=${label}`;
+        }
+      }
+
+      imgEl.onerror = tryNext;
+      tryNext();
+    }
+
+    function applySmartImagesToStaticElements() {
+      document.querySelectorAll('img[data-smart-img]').forEach((img) => {
+        attachSmartImage(img, img.dataset.smartImg, img.dataset.fallbackLabel);
+      });
+    }
+
+    /* ============================================================================
+       3. MOTOR SIMULADO DE DISPONIBILIDADE (BookingAPI)
+    ============================================================================ */
+    const BookingAPI = (() => {
+      function toMinutes(timeStr) {
+        const [h, m] = timeStr.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      function toTimeStr(totalMin) {
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+
+      function formatDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      const pendingEventsStore = {};
+
+      function clearAllPending() {
+        Object.keys(pendingEventsStore).forEach((k) => delete pendingEventsStore[k]);
+      }
+
+      function getMockGoogleBusyBlocks(dateStr, proId) {
+        const seed = dateStr.split('-').reduce((acc, n) => acc + Number(n), 0) + proId.length * 7;
+        const patterns = [
+          [
+            { start: '09:00', end: '11:00', title: '[CONFIRMADO] Alongamento em Gel' },
+            { start: '13:30', end: '15:15', title: '[CONFIRMADO] Manutenção' },
+            { start: '16:30', end: '17:30', title: '[CONFIRMADO] Esmaltação Perolada' }
+          ],
+          [
+            { start: '09:30', end: '11:45', title: '[CONFIRMADO] Alongamento Nude' },
+            { start: '14:00', end: '15:30', title: '[CONFIRMADO] Banho de Gel' }
+          ],
+          [
+            { start: '09:00', end: '10:30', title: '[CONFIRMADO] Banho de Gel' },
+            { start: '13:00', end: '15:45', title: '[CONFIRMADO] Alongamento em Gel' },
+            { start: '16:30', end: '17:30', title: '[BLOQUEIO] Compromisso Pessoal' }
+          ]
+        ];
+
+        return patterns[seed % patterns.length].map((b) => ({
+          startMin: toMinutes(b.start),
+          endMin: toMinutes(b.end),
+          start: b.start,
+          end: b.end,
+          title: b.title,
+          status: 'BUSY_GOOGLE'
+        }));
+      }
+
+      function getAllBusyBlocks(dateStr, proId) {
+        const dateObj = new Date(`${dateStr}T12:00:00`);
+        const schedule = STUDIO_CONFIG.expediente[dateObj.getDay()];
+        if (!schedule) return [];
+
+        const busy = [...getMockGoogleBusyBlocks(dateStr, proId)];
+
+        if (schedule.almocoInicio && schedule.almocoFim) {
+          busy.push({
+            startMin: toMinutes(schedule.almocoInicio),
+            endMin: toMinutes(schedule.almocoFim),
+            start: schedule.almocoInicio,
+            end: schedule.almocoFim,
+            title: 'Intervalo de Almoço',
+            status: 'LUNCH'
+          });
+        }
+
+        const key = `${proId}::${dateStr}`;
+        if (pendingEventsStore[key]) {
+          busy.push(...pendingEventsStore[key]);
+        }
+
+        return busy.sort((a, b) => a.startMin - b.startMin);
+      }
+
+      function getAvailableSlots(dateStr, totalDurationMin, proId) {
+        const dateObj = new Date(`${dateStr}T12:00:00`);
+        const schedule = STUDIO_CONFIG.expediente[dateObj.getDay()];
+        if (!schedule) return [];
+
+        const openMin = toMinutes(schedule.inicio);
+        const closeMin = toMinutes(schedule.fim);
+        const requiredBlockMin = totalDurationMin + STUDIO_CONFIG.bufferLimpezaMin;
+        const busyBlocks = getAllBusyBlocks(dateStr, proId);
+
+        const now = new Date();
+        const todayStr = formatDateKey(now);
+        let minAllowedStart = openMin;
+        if (dateStr === todayStr) {
+          const currentMin = now.getHours() * 60 + now.getMinutes();
+          minAllowedStart = Math.max(openMin, currentMin + STUDIO_CONFIG.antecedenciaMinimaHoras * 60);
+        }
+
+        const slots = [];
+        for (let start = openMin; start + requiredBlockMin <= closeMin; start += 30) {
+          if (start < minAllowedStart) continue;
+          const end = start + requiredBlockMin;
+          const hasCollision = busyBlocks.some((b) => start < b.endMin && end > b.startMin);
+          if (!hasCollision) {
+            slots.push({
+              time: toTimeStr(start),
+              endServiceTime: toTimeStr(start + totalDurationMin),
+              startMin: start,
+              endWithBufferMin: end
+            });
+          }
+        }
+        return slots;
+      }
+
+      async function createPendingBooking(payload, forceConflict = false) {
+        await new Promise((r) => setTimeout(r, 380));
+
+        if (forceConflict) {
+          return {
+            ok: false,
+            errorCode: 'SLOT_CONFLICT',
+            message: 'Ops! Outra cliente acabou de reservar esse exato horário. Escolha outra janela disponível.'
+          };
+        }
+
+        const startMin = toMinutes(payload.horario);
+        const endWithBufferMin = startMin + payload.duracaoTotalMin + STUDIO_CONFIG.bufferLimpezaMin;
+        const busyBlocks = getAllBusyBlocks(payload.data, payload.profissionalId);
+        const conflict = busyBlocks.some((b) => startMin < b.endMin && endWithBufferMin > b.startMin);
+
+        if (conflict) {
+          return {
+            ok: false,
+            errorCode: 'SLOT_CONFLICT',
+            message: 'Este horário acabou de ser ocupado. Por favor, selecione outro horário.'
+          };
+        }
+
+        const code = `#LM-${Math.floor(100 + Math.random() * 900)}`;
+        const key = `${payload.profissionalId}::${payload.data}`;
+        if (!pendingEventsStore[key]) pendingEventsStore[key] = [];
+
+        pendingEventsStore[key].push({
+          startMin,
+          endMin: endWithBufferMin,
+          start: payload.horario,
+          end: toTimeStr(endWithBufferMin),
+          title: `[PENDENTE] ${code} · ${payload.cliente.nome}`,
+          status: 'PENDING_LOCAL'
+        });
+
+        return {
+          ok: true,
+          code,
+          expiresInMin: STUDIO_CONFIG.ttlPendenteMin,
+          recordedEvent: {
+            calendar_id: payload.calendar_id,
+            summary: `[PENDENTE] ${code} · ${payload.cliente.nome}`,
+            start: `${payload.data}T${payload.horario}:00`,
+            end: `${payload.data}T${toTimeStr(endWithBufferMin)}:00`
+          }
+        };
+      }
+
+      return {
+        formatDateKey,
+        getAllBusyBlocks,
+        getAvailableSlots,
+        createPendingBooking,
+        clearAllPending
+      };
+    })();
+
+    /* ============================================================================
+       4. ESTADO E HELPERS DA INTERFACE
+    ============================================================================ */
+    const state = {
+      isSalonMode: false,
+      simulateConflict: false,
+      portfolioFilter: 'Todos',
+      currentStepId: 'servicos',
+      selectedServiceIds: [],
+      selectedProId: STUDIO_CONFIG.profissionais[0].id,
+      selectedDate: null,
+      selectedTime: null,
+      clientName: '',
+      clientPhone: '',
+      clientNotes: '',
+      acceptedDeposit: false,
+      lastBookingResult: null,
+      lastSubmittedPayload: null,
+      countdownInterval: null
+    };
+
+    const formatBRL = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    const formatDuration = (min) => {
+      if (min < 60) return `${min} min`;
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`;
+    };
+
+    function getActiveProfessionals() {
+      return state.isSalonMode ? STUDIO_CONFIG.profissionais : [STUDIO_CONFIG.profissionais[0]];
+    }
+
+    function getStepFlow() {
+      return state.isSalonMode
+        ? ['servicos', 'profissional', 'horario', 'dados', 'sucesso']
+        : ['servicos', 'horario', 'dados', 'sucesso'];
+    }
+
+    function getSelectedServices() {
+      return STUDIO_CONFIG.servicos.filter((s) => state.selectedServiceIds.includes(s.id));
+    }
+
+    function getTotals() {
+      const list = getSelectedServices();
+      return {
+        count: list.length,
+        duracaoMin: list.reduce((acc, s) => acc + s.duracaoMin, 0),
+        preco: list.reduce((acc, s) => acc + s.preco, 0),
+        exigeSinal: list.some((s) => s.exigeSinal),
+        valorSinal: list.reduce((max, s) => Math.max(max, s.valorSinal || 0), 0)
+      };
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors =
+        type === 'error'
+          ? 'bg-red-700 text-white'
+          : type === 'success'
+          ? 'bg-emerald-800 text-white'
+          : 'bg-graphite text-cream';
+
+      toast.className = `${colors} pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium animate-fade-up`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function getUpcomingDays() {
+      const days = [];
+      const weekNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const monthNames = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+      const base = new Date();
+
+      for (let i = 0; i < STUDIO_CONFIG.diasAgenda; i++) {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        const dateStr = BookingAPI.formatDateKey(d);
+        const dayOfWeek = d.getDay();
+        const isClosed = !STUDIO_CONFIG.expediente[dayOfWeek];
+
+        days.push({
+          dateStr,
+          dayNum: String(d.getDate()).padStart(2, '0'),
+          weekName: i === 0 ? 'Hoje' : weekNames[dayOfWeek],
+          monthName: monthNames[d.getMonth()],
+          fullLabel: `${weekNames[dayOfWeek]}, ${String(d.getDate()).padStart(2, '0')} de ${monthNames[d.getMonth()]}`,
+          isClosed
+        });
+      }
+      return days;
+    }
+
+    function ensureValidSelectedDate() {
+      const days = getUpcomingDays();
+      const currentValid = days.find((d) => d.dateStr === state.selectedDate && !d.isClosed);
+      if (!currentValid) {
+        const firstOpen = days.find((d) => !d.isClosed);
+        state.selectedDate = firstOpen ? firstOpen.dateStr : null;
+      }
+    }
+
+    /* ============================================================================
+       5. RENDERIZAÇÃO DO PORTFÓLIO E AVALIAÇÕES
+    ============================================================================ */
+    function renderPortfolio() {
+      const categories = ['Todos', 'Alongamento', 'Banho de Gel', 'Esmaltação'];
+      const filtersEl = document.getElementById('portfolio-filters');
+      filtersEl.innerHTML = categories
+        .map((cat) => {
+          const active = state.portfolioFilter === cat;
+          return `
+            <button type="button" data-filter="${cat}" class="portfolio-filter-btn whitespace-nowrap px-5 py-2 rounded-full text-xs font-semibold tracking-wide border transition-all ${
+              active
+                ? 'bg-graphite text-cream border-graphite'
+                : 'bg-white text-muted border-travertine hover:border-gold hover:text-graphite'
+            }">
+              ${cat}
+            </button>
+          `;
+        })
+        .join('');
+
+      const items =
+        state.portfolioFilter === 'Todos'
+          ? STUDIO_CONFIG.portfolio
+          : STUDIO_CONFIG.portfolio.filter((p) => p.categoria === state.portfolioFilter);
+
+      const gridEl = document.getElementById('portfolio-grid');
+      gridEl.innerHTML = items
+        .map(
+          (item) => `
+          <article class="group bg-white border border-travertine/80 rounded-2xl overflow-hidden shadow-card hover:shadow-editorial transition-all duration-300 flex flex-col">
+            <div class="relative aspect-[4/5] w-full overflow-hidden bg-creamAlt">
+              <img
+                data-portfolio-img="${item.imageBase}"
+                data-fallback-label="${item.titulo} (img/${item.imageBase}.jpeg)"
+                alt="${item.alt}"
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+              />
+              <span class="absolute top-3.5 left-3.5 bg-cream/92 backdrop-blur-xs text-[10px] font-semibold uppercase tracking-widest text-graphite px-3 py-1 rounded-full border border-travertine/80">
+                ${item.tag}
+              </span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <h3 class="font-serif text-xl font-semibold text-graphite leading-snug">${item.titulo}</h3>
+                <p class="text-xs text-muted mt-1.5">${item.meta}</p>
+              </div>
+              <button type="button" data-select-service="${item.servicoId}" class="btn-want-procedure w-full py-2.5 px-4 rounded-full bg-creamAlt hover:bg-graphite text-graphite hover:text-cream border border-travertine/80 hover:border-graphite text-xs font-semibold tracking-wide transition-colors flex items-center justify-center gap-1.5">
+                <span>Quero esse procedimento</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      // Aplica carregamento inteligente em cada card renderizado
+      gridEl.querySelectorAll('img[data-portfolio-img]').forEach((img) => {
+        attachSmartImage(img, img.dataset.portfolioImg, img.dataset.fallbackLabel);
+      });
+
+      document.querySelectorAll('.portfolio-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.portfolioFilter = btn.dataset.filter;
+          renderPortfolio();
+        });
+      });
+
+      document.querySelectorAll('.btn-want-procedure').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const srvId = btn.dataset.selectService;
+          if (!state.selectedServiceIds.includes(srvId)) {
+            state.selectedServiceIds.push(srvId);
+          }
+          state.currentStepId = 'servicos';
+          state.selectedTime = null;
+          renderBooking();
+          document.getElementById('agendar').scrollIntoView({ behavior: 'smooth' });
+          const srv = STUDIO_CONFIG.servicos.find((s) => s.id === srvId);
+          if (srv) showToast(`"${srv.nome}" pré-selecionado no agendador.`, 'success');
+        });
+      });
+    }
+
+    function renderReviews() {
+      const grid = document.getElementById('reviews-grid');
+      grid.innerHTML = STUDIO_CONFIG.avaliacoes
+        .map(
+          (rev) => `
+          <div class="bg-white border border-travertine/80 rounded-2xl p-6 shadow-card flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-gold text-sm tracking-tight">★★★★★</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider bg-creamAlt text-goldDark px-2.5 py-1 rounded-full">${rev.destaque}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">"${rev.texto}"</p>
+            </div>
+            <div class="pt-3 border-t border-travertine/60 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-graphite">${rev.nome}</p>
+                <p class="text-[10px] text-muted">${rev.tempo}</p>
+              </div>
+              <span class="text-[10px] font-medium text-muted">Google</span>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    /* ============================================================================
+       6. RENDERIZAÇÃO DO AGENDADOR INTERATIVO
+    ============================================================================ */
+    function renderBooking() {
+      const flow = getStepFlow();
+      const stepIndex = flow.indexOf(state.currentStepId);
+      const totalSteps = flow.length;
+      const percent = Math.round(((stepIndex + 1) / totalSteps) * 100);
+
+      const stepNames = {
+        servicos: 'Serviços',
+        profissional: 'Profissional',
+        horario: 'Data e Horário',
+        dados: 'Seus Dados',
+        sucesso: 'Pré-reserva [PENDENTE]'
+      };
+
+      document.getElementById('step-indicator-label').textContent = `Etapa ${stepIndex + 1} de ${totalSteps} · ${stepNames[state.currentStepId]}`;
+      document.getElementById('step-indicator-percent').textContent = `${percent}%`;
+      document.getElementById('step-progress-bar').style.width = `${percent}%`;
+
+      const container = document.getElementById('booking-step-container');
+      const footerBar = document.getElementById('booking-footer-bar');
+      const btnPrev = document.getElementById('btn-prev-step');
+      const btnNext = document.getElementById('btn-next-step');
+
+      if (state.currentStepId === 'sucesso') {
+        footerBar.classList.add('hidden');
+        renderStepSuccess(container);
+        updateDevPanel();
+        return;
+      }
+
+      footerBar.classList.remove('hidden');
+      btnPrev.classList.toggle('hidden', stepIndex === 0);
+
+      if (state.currentStepId === 'servicos') renderStepServices(container);
+      else if (state.currentStepId === 'profissional') renderStepProfessional(container);
+      else if (state.currentStepId === 'horario') renderStepDateTime(container);
+      else if (state.currentStepId === 'dados') renderStepClientData(container);
+
+      updateFooterState(btnNext);
+      updateDevPanel();
+    }
+
+    function renderStepServices(container) {
+      container.innerHTML = `
+        <div class="animate-fade-up">
+          <div class="mb-5">
+            <h3 class="font-serif text-2xl font-medium text-graphite">Selecione seus procedimentos</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1">Você pode combinar mais de um serviço. Somamos automaticamente +15 min de higienização entre atendimentos.</p>
+          </div>
+          <div class="space-y-3">
+            ${STUDIO_CONFIG.servicos
+              .map((srv) => {
+                const selected = state.selectedServiceIds.includes(srv.id);
+                return `
+                  <button type="button" data-service-id="${srv.id}" class="service-card w-full text-left p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
+                    selected
+                      ? 'bg-cream border-gold ring-1 ring-gold'
+                      : 'bg-white border-travertine/80 hover:border-gold/60'
+                  }">
+                    <div class="flex items-start gap-3">
+                      <span class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                        selected ? 'bg-gold border-gold text-white' : 'border-muted/40 bg-cream'
+                      }">
+                        ${selected ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                      </span>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-semibold text-sm sm:text-base text-graphite">${srv.nome}</span>
+                          ${
+                            srv.exigeSinal
+                              ? `<span class="text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">Sinal Pix ${formatBRL(srv.valorSinal)}</span>`
+                              : ''
+                          }
+                        </div>
+                        <p class="text-xs text-muted mt-1 leading-relaxed">${srv.descricao}</p>
+                        <p class="text-[11px] font-medium text-goldDark mt-1.5">⏱ ${formatDuration(srv.duracaoMin)}</p>
+                      </div>
+                    </div>
+                    <span class="font-bold text-sm sm:text-base text-graphite shrink-0">${formatBRL(srv.preco)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('.service-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.dataset.serviceId;
+          if (state.selectedServiceIds.includes(id)) {
+            state.selectedServiceIds = state.selectedServiceIds.filter((item) => item !== id);
+          } else {
+            state.selectedServiceIds.push(id);
+          }
+          state.selectedTime = null;
+          renderBooking();
+        });
+      });
+    }
+
+    function renderStepProfessional(container) {
+      const pros = getActiveProfessionals();
+      container.innerHTML = `
+        <div class="animate-fade-up">
+          <div class="mb-5">
+            <h3 class="font-serif text-2xl font-medium text-graphite">Escolha a profissional</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1">Cada especialista possui sua própria Google Agenda conectada via <code>calendar_id</code>.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${pros
+              .map((pro) => {
+                const selected = state.selectedProId === pro.id;
+                return `
+                  <button type="button" data-pro-id="${pro.id}" class="pro-card text-left p-4 rounded-2xl border transition-all ${
+                    selected
+                      ? 'bg-cream border-gold ring-1 ring-gold'
+                      : 'bg-white border-travertine/80 hover:border-gold/60'
+                  }">
+                    <div class="w-11 h-11 rounded-full bg-creamAlt border border-travertine text-goldDark font-serif font-semibold text-base flex items-center justify-center mb-3">
+                      ${pro.iniciais}
+                    </div>
+                    <p class="font-semibold text-sm text-graphite">${pro.nome}</p>
+                    <p class="text-xs text-muted mt-0.5">${pro.especialidade}</p>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('.pro-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.selectedProId = card.dataset.proId;
+          state.selectedTime = null;
+          renderBooking();
+        });
+      });
+    }
+
+    function renderStepDateTime(container) {
+      ensureValidSelectedDate();
+      const days = getUpcomingDays();
+      const totals = getTotals();
+      const slots = state.selectedDate
+        ? BookingAPI.getAvailableSlots(state.selectedDate, totals.duracaoMin, state.selectedProId)
+        : [];
+
+      if (state.selectedTime && !slots.some((s) => s.time === state.selectedTime)) {
+        state.selectedTime = null;
+      }
+
+      container.innerHTML = `
+        <div class="animate-fade-up">
+          <div class="mb-4">
+            <h3 class="font-serif text-2xl font-medium text-graphite">Escolha o dia e horário</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1">
+              Horários livres para <strong>${formatDuration(totals.duracaoMin)}</strong> (+ ${STUDIO_CONFIG.bufferLimpezaMin} min de higienização).
+            </p>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-5">
+            ${days
+              .map((d) => {
+                const selected = state.selectedDate === d.dateStr;
+                return `
+                  <button type="button" data-date="${d.dateStr}" ${d.isClosed ? 'disabled' : ''} class="date-pill shrink-0 w-16 py-2.5 rounded-2xl border flex flex-col items-center justify-center transition-all ${
+                    d.isClosed
+                      ? 'bg-creamAlt/60 border-travertine/50 text-muted/40 cursor-not-allowed'
+                      : selected
+                      ? 'bg-graphite text-cream border-graphite shadow-sm'
+                      : 'bg-white text-graphite border-travertine hover:border-gold'
+                  }">
+                    <span class="text-[10px] font-semibold uppercase">${d.weekName}</span>
+                    <span class="text-lg font-bold leading-tight my-0.5">${d.dayNum}</span>
+                    <span class="text-[10px] ${selected ? 'text-cream/80' : 'text-muted'}">${d.isClosed ? 'Fech.' : d.monthName}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted mb-3">Horários disponíveis</p>
+            ${
+              slots.length > 0
+                ? `<div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                    ${slots
+                      .map((slot) => {
+                        const selected = state.selectedTime === slot.time;
+                        return `
+                          <button type="button" data-time="${slot.time}" class="time-pill py-3 px-2 rounded-xl border text-center transition-all ${
+                            selected
+                              ? 'bg-gold text-white border-gold font-bold shadow-sm'
+                              : 'bg-cream hover:bg-creamAlt text-graphite border-travertine font-semibold'
+                          }">
+                            <span class="text-sm block">${slot.time}</span>
+                            <span class="text-[10px] ${selected ? 'text-white/85' : 'text-muted'}">até ${slot.endServiceTime}</span>
+                          </button>
+                        `;
+                      })
+                      .join('')}
+                  </div>`
+                : `<div class="p-5 rounded-2xl bg-creamAlt border border-travertine text-center">
+                    <p class="text-sm font-semibold text-graphite">Sem janela livre para ${formatDuration(totals.duracaoMin)} nesta data</p>
+                    <p class="text-xs text-muted mt-1">Tente selecionar outra data na faixa acima.</p>
+                  </div>`
+            }
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('.date-pill:not(:disabled)').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedDate = btn.dataset.date;
+          state.selectedTime = null;
+          renderBooking();
+        });
+      });
+
+      container.querySelectorAll('.time-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedTime = btn.dataset.time;
+          renderBooking();
+        });
+      });
+    }
+
+    function renderStepClientData(container) {
+      const totals = getTotals();
+      const pro = STUDIO_CONFIG.profissionais.find((p) => p.id === state.selectedProId);
+      const dayObj = getUpcomingDays().find((d) => d.dateStr === state.selectedDate);
+
+      container.innerHTML = `
+        <div class="animate-fade-up space-y-5">
+          <div>
+            <h3 class="font-serif text-2xl font-medium text-graphite">Seus dados para pré-reserva</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1">Sem cadastro ou senha. Travamos seu horário por 45 min e abrimos o WhatsApp com tudo pronto.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream border border-travertine text-xs sm:text-sm space-y-1.5">
+            <div class="flex justify-between gap-2">
+              <span class="text-muted">Data e hora:</span>
+              <span class="font-semibold text-graphite">${dayObj ? dayObj.fullLabel : state.selectedDate} às ${state.selectedTime}</span>
+            </div>
+            ${
+              state.isSalonMode
+                ? `<div class="flex justify-between gap-2"><span class="text-muted">Profissional:</span><span class="font-semibold text-graphite">${pro.nome}</span></div>`
+                : ''
+            }
+            <div class="flex justify-between gap-2">
+              <span class="text-muted">Procedimentos:</span>
+              <span class="font-semibold text-graphite text-right">${getSelectedServices().map((s) => s.nome).join(' + ')}</span>
+            </div>
+            <div class="flex justify-between gap-2 pt-2 border-t border-travertine/70">
+              <span class="text-muted">Valor estimado (${formatDuration(totals.duracaoMin)}):</span>
+              <span class="font-bold text-goldDark">${formatBRL(totals.preco)}</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="input-name" class="block text-xs font-semibold text-graphite mb-1.5">Nome completo *</label>
+              <input id="input-name" type="text" value="${state.clientName}" placeholder="Ex: Ana Paula Silva" class="w-full px-4 py-3 rounded-xl border border-travertine bg-white text-sm text-graphite focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15" />
+            </div>
+
+            <div>
+              <label for="input-phone" class="block text-xs font-semibold text-graphite mb-1.5">WhatsApp *</label>
+              <input id="input-phone" type="tel" inputmode="numeric" maxlength="15" value="${state.clientPhone}" placeholder="(11) 99999-0000" class="w-full px-4 py-3 rounded-xl border border-travertine bg-white text-sm text-graphite focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15" />
+            </div>
+
+            <div>
+              <label for="input-notes" class="block text-xs font-semibold text-graphite mb-1.5">Observação (opcional)</label>
+              <textarea id="input-notes" rows="2" placeholder="Ex: Tenho 1 unha quebrada ou gostaria de micro francesinha..." class="w-full px-4 py-3 rounded-xl border border-travertine bg-white text-sm text-graphite focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15">${state.clientNotes}</textarea>
+            </div>
+
+            ${
+              totals.exigeSinal
+                ? `
+                  <label class="flex items-start gap-3 p-4 rounded-2xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+                    <input id="input-deposit" type="checkbox" ${state.acceptedDeposit ? 'checked' : ''} class="mt-1 w-4 h-4 accent-[#B6966C] rounded" />
+                    <span class="text-xs text-amber-950 leading-relaxed">
+                      <strong>Ciência de sinal Pix (${formatBRL(totals.valorSinal)}):</strong> Para procedimentos longos de alongamento/manutenção, a confirmação definitiva no WhatsApp requer o sinal de ${formatBRL(totals.valorSinal)} (abatido do total).
+                    </span>
+                  </label>
+                `
+                : ''
+            }
+          </div>
+        </div>
+      `;
+
+      const nameEl = document.getElementById('input-name');
+      const phoneEl = document.getElementById('input-phone');
+      const notesEl = document.getElementById('input-notes');
+      const depositEl = document.getElementById('input-deposit');
+      const btnNext = document.getElementById('btn-next-step');
+
+      nameEl.addEventListener('input', (e) => {
+        state.clientName = e.target.value;
+        updateFooterState(btnNext);
+        updateDevPanel();
+      });
+
+      phoneEl.addEventListener('input', (e) => {
+        let digits = e.target.value.replace(/\D/g, '').slice(0, 11);
+        if (digits.length > 6) digits = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+        else if (digits.length > 2) digits = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+        else if (digits.length > 0) digits = `(${digits}`;
+        e.target.value = digits;
+        state.clientPhone = digits;
+        updateFooterState(btnNext);
+        updateDevPanel();
+      });
+
+      notesEl.addEventListener('input', (e) => {
+        state.clientNotes = e.target.value;
+        updateDevPanel();
+      });
+
+      if (depositEl) {
+        depositEl.addEventListener('change', (e) => {
+          state.acceptedDeposit = e.target.checked;
+          updateFooterState(btnNext);
+        });
+      }
+    }
+
+    function buildWhatsAppMessage(code) {
+      const totals = getTotals();
+      const pro = STUDIO_CONFIG.profissionais.find((p) => p.id === state.selectedProId);
+      const dayObj = getUpcomingDays().find((d) => d.dateStr === state.selectedDate);
+      const servicesText = getSelectedServices().map((s) => s.nome).join(' + ');
+
+      const lines = [
+        `Olá! Fiz uma pré-reserva pelo site do *${STUDIO_CONFIG.nome}* ✨`,
+        ``,
+        `📌 *Código:* ${code}`,
+        `👩 *Cliente:* ${state.clientName.trim()}`,
+        `💅 *Serviços:* ${servicesText}`,
+        `📅 *Data/Hora:* ${dayObj ? dayObj.fullLabel : state.selectedDate} às ${state.selectedTime}`,
+        `⏱ *Duração estimada:* ${formatDuration(totals.duracaoMin)}`,
+        `💰 *Valor estimado:* ${formatBRL(totals.preco)}`
+      ];
+
+      if (state.isSalonMode) lines.splice(4, 0, `✨ *Profissional:* ${pro.nome}`);
+      if (state.clientNotes.trim()) lines.push(`📝 *Obs:* ${state.clientNotes.trim()}`);
+      if (totals.exigeSinal) lines.push(`💳 *Sinal Pix:* Ciente do sinal de ${formatBRL(totals.valorSinal)} para confirmação.`);
+      lines.push(``, `Pode confirmar meu horário, por favor?`);
+
+      return lines.join('\n');
+    }
+
+    function renderStepSuccess(container) {
+      const res = state.lastBookingResult;
+      const wppMessage = buildWhatsAppMessage(res.code);
+      const wppUrl = `https://wa.me/${STUDIO_CONFIG.whatsapp}?text=${encodeURIComponent(wppMessage)}`;
+
+      container.innerHTML = `
+        <div class="animate-fade-up text-center space-y-5">
+          <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 px-3 py-1 rounded-full mb-2">
+              Status: [PENDENTE] · ${res.code}
+            </span>
+            <h3 class="font-serif text-3xl font-medium text-graphite">Horário pré-reservado!</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1 max-w-md mx-auto">
+              Seu horário foi gravado temporariamente na agenda. Clique abaixo para enviar no WhatsApp e finalizar a confirmação.
+            </p>
+          </div>
+
+          <div class="inline-flex items-center gap-2 bg-cream border border-travertine px-4 py-2 rounded-full text-xs font-semibold text-graphite">
+            <span>⏳ Validade da pré-reserva:</span>
+            <span id="ttl-countdown" class="font-mono text-goldDark text-sm font-bold">45:00</span>
+          </div>
+
+          <div class="text-left bg-cream border border-travertine rounded-2xl p-4 space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Mensagem pronta para o WhatsApp</p>
+            <pre class="text-xs text-graphite whitespace-pre-wrap font-sans leading-relaxed">${wppMessage}</pre>
+          </div>
+
+          <div class="text-left bg-creamAlt/70 border border-travertine/80 rounded-2xl p-3.5 text-[11px] text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span>📅 Evento gravado: <strong class="text-graphite">${res.recordedEvent.summary}</strong></span>
+            <span class="font-mono text-goldDark">${res.recordedEvent.calendar_id}</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <a href="${wppUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3.5 px-5 rounded-full shadow-sm transition-all active:scale-[0.98] text-sm">
+              <span>Confirmar no WhatsApp</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+            <button id="btn-copy-wpp" type="button" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-creamAlt text-graphite border border-travertine font-semibold py-3.5 px-5 rounded-full transition-colors text-sm">
+              <span>Copiar mensagem</span>
+            </button>
+          </div>
+
+          <button id="btn-new-booking" type="button" class="text-xs font-semibold text-goldDark hover:underline pt-2">
+            ← Fazer outro agendamento (e testar horário travado)
+          </button>
+        </div>
+      `;
+
+      if (state.countdownInterval) clearInterval(state.countdownInterval);
+      let remainingSec = STUDIO_CONFIG.ttlPendenteMin * 60;
+      const countdownEl = document.getElementById('ttl-countdown');
+      state.countdownInterval = setInterval(() => {
+        remainingSec = Math.max(0, remainingSec - 1);
+        const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+        const s = String(remainingSec % 60).padStart(2, '0');
+        if (countdownEl) countdownEl.textContent = `${m}:${s}`;
+        if (remainingSec === 0) clearInterval(state.countdownInterval);
+      }, 1000);
+
+      document.getElementById('btn-copy-wpp').addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = wppMessage;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Mensagem copiada para a área de transferência!', 'success');
+        } catch (err) {
+          showToast('Não foi possível copiar automaticamente.', 'error');
+        }
+        document.body.removeChild(temp);
+      });
+
+      document.getElementById('btn-new-booking').addEventListener('click', () => {
+        if (state.countdownInterval) clearInterval(state.countdownInterval);
+        state.currentStepId = 'servicos';
+        state.selectedTime = null;
+        renderBooking();
+      });
+    }
+
+    function updateFooterState(btnNext) {
+      const totals = getTotals();
+      const summaryEl = document.getElementById('booking-summary-text');
+
+      if (totals.count === 0) {
+        summaryEl.innerHTML = 'Selecione pelo menos 1 serviço para continuar.';
+      } else {
+        summaryEl.innerHTML = `
+          <span class="font-semibold text-graphite">${totals.count} ${totals.count === 1 ? 'serviço' : 'serviços'}</span>
+          <span class="mx-1.5 text-travertine">|</span>
+          <span>⏱ ${formatDuration(totals.duracaoMin)}</span>
+          <span class="mx-1.5 text-travertine">|</span>
+          <span class="font-bold text-goldDark">${formatBRL(totals.preco)}</span>
+        `;
+      }
+
+      let canAdvance = false;
+      if (state.currentStepId === 'servicos') {
+        canAdvance = totals.count > 0;
+        btnNext.textContent = 'Continuar';
+      } else if (state.currentStepId === 'profissional') {
+        canAdvance = Boolean(state.selectedProId);
+        btnNext.textContent = 'Ver horários';
+      } else if (state.currentStepId === 'horario') {
+        canAdvance = Boolean(state.selectedDate && state.selectedTime);
+        btnNext.textContent = 'Continuar';
+      } else if (state.currentStepId === 'dados') {
+        const phoneDigits = state.clientPhone.replace(/\D/g, '');
+        const depositOk = !totals.exigeSinal || state.acceptedDeposit;
+        canAdvance = state.clientName.trim().length >= 3 && phoneDigits.length >= 10 && depositOk;
+        btnNext.textContent = 'Pré-reservar horário';
+      }
+
+      btnNext.disabled = !canAdvance;
+    }
+
+    function buildWorkerPayload() {
+      const totals = getTotals();
+      const pro = STUDIO_CONFIG.profissionais.find((p) => p.id === state.selectedProId) || STUDIO_CONFIG.profissionais[0];
+      return {
+        studioId: STUDIO_CONFIG.id,
+        profissionalId: pro.id,
+        calendar_id: pro.calendar_id,
+        data: state.selectedDate || 'YYYY-MM-DD',
+        horario: state.selectedTime || 'HH:MM',
+        servicosIds: state.selectedServiceIds,
+        duracaoTotalMin: totals.duracaoMin,
+        bufferLimpezaMin: STUDIO_CONFIG.bufferLimpezaMin,
+        valorEstimado: totals.preco,
+        exigeSinal: totals.exigeSinal,
+        valorSinal: totals.valorSinal,
+        cliente: {
+          nome: state.clientName.trim() || '(aguardando preenchimento)',
+          whatsapp: state.clientPhone.replace(/\D/g, '') || '(aguardando)',
+          observacao: state.clientNotes.trim()
+        }
+      };
+    }
+
+    async function handleNextStep() {
+      const flow = getStepFlow();
+      const idx = flow.indexOf(state.currentStepId);
+
+      if (state.currentStepId === 'dados') {
+        const btnNext = document.getElementById('btn-next-step');
+        btnNext.disabled = true;
+        btnNext.textContent = 'Verificando agenda...';
+
+        const payload = buildWorkerPayload();
+        state.lastSubmittedPayload = payload;
+        const response = await BookingAPI.createPendingBooking(payload, state.simulateConflict);
+
+        if (!response.ok) {
+          showToast(response.message, 'error');
+          state.selectedTime = null;
+          state.currentStepId = 'horario';
+          renderBooking();
+          return;
+        }
+
+        state.lastBookingResult = response;
+        state.currentStepId = 'sucesso';
+        renderBooking();
+        showToast(`Pré-reserva ${response.code} gravada na agenda!`, 'success');
+        return;
+      }
+
+      if (idx < flow.length - 1) {
+        state.currentStepId = flow[idx + 1];
+        renderBooking();
+      }
+    }
+
+    function handlePrevStep() {
+      const flow = getStepFlow();
+      const idx = flow.indexOf(state.currentStepId);
+      if (idx > 0) {
+        state.currentStepId = flow[idx - 1];
+        renderBooking();
+      }
+    }
+
+    /* ============================================================================
+       7. MAPA ESCURO INTERATIVO (LEAFLET + CARTODB DARK MATTER / POSITRON)
+    ============================================================================ */
+    function initMap() {
+      if (typeof L === 'undefined') return;
+
+      try {
+        const [lat, lng] = STUDIO_CONFIG.coordenadas;
+        const map = L.map('lumiere-map', {
+          center: [lat, lng],
+          zoom: 15,
+          scrollWheelZoom: false,
+          zoomControl: true
+        });
+
+        const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 19
+        });
+
+        const lightTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 19
+        });
+
+        darkTiles.addTo(map);
+
+        // Pino vermelho personalizado em SVG inline
+        const redPinIcon = L.divIcon({
+          className: 'custom-red-pin',
+          html: `
+            <svg width="32" height="42" viewBox="0 0 32 42" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45));">
+              <path d="M16 0C7.163 0 0 7.163 0 16C0 27.5 16 42 16 42C16 42 32 27.5 32 16C32 7.163 24.837 0 16 0Z" fill="#D93025"/>
+              <circle cx="16" cy="15.5" r="5.5" fill="#FFFFFF"/>
+            </svg>
+          `,
+          iconSize: [32, 42],
+          iconAnchor: [16, 42],
+          popupAnchor: [0, -38]
+        });
+
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STUDIO_CONFIG.endereco)}`;
+        const marker = L.marker([lat, lng], { icon: redPinIcon }).addTo(map);
+
+        marker.bindPopup(`
+          <div style="min-width: 175px;">
+            <div style="font-weight: 700; font-size: 13px; color: #2C2623;">${STUDIO_CONFIG.nome}</div>
+            <div style="font-size: 11px; color: #6E655F; margin-top: 2px;">Av. das Flores, 480 — Sala 12</div>
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600; color: #2563EB; text-decoration: none;">
+              Como chegar →
+            </a>
+          </div>
+        `).openPopup();
+
+        // Alternância Mapa Escuro / Mapa Claro
+        const btnDark = document.getElementById('btn-map-dark');
+        const btnLight = document.getElementById('btn-map-light');
+
+        btnDark.addEventListener('click', () => {
+          if (map.hasLayer(lightTiles)) map.removeLayer(lightTiles);
+          darkTiles.addTo(map);
+          btnDark.className = 'px-3.5 py-2 bg-graphite text-white transition-colors';
+          btnLight.className = 'px-3.5 py-2 bg-white text-graphite hover:bg-cream transition-colors';
+        });
+
+        btnLight.addEventListener('click', () => {
+          if (map.hasLayer(darkTiles)) map.removeLayer(darkTiles);
+          lightTiles.addTo(map);
+          btnLight.className = 'px-3.5 py-2 bg-graphite text-white transition-colors';
+          btnDark.className = 'px-3.5 py-2 bg-white text-graphite hover:bg-cream transition-colors';
+        });
+      } catch (err) {
+        console.error('Erro ao inicializar mapa Leaflet:', err);
+      }
+    }
+
+    /* ============================================================================
+       8. PAINEL DEV & MENU MOBILE
+    ============================================================================ */
+    function updateDevPanel() {
+      const btnSolo = document.getElementById('dev-mode-solo');
+      const btnSalon = document.getElementById('dev-mode-salon');
+
+      btnSolo.className = `px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
+        !state.isSalonMode ? 'bg-graphite text-cream border-graphite' : 'bg-white text-graphite border-travertine'
+      }`;
+      btnSalon.className = `px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
+        state.isSalonMode ? 'bg-graphite text-cream border-graphite' : 'bg-white text-graphite border-travertine'
+      }`;
+
+      ensureValidSelectedDate();
+      const pro = STUDIO_CONFIG.profissionais.find((p) => p.id === state.selectedProId) || STUDIO_CONFIG.profissionais[0];
+      document.getElementById('dev-calendar-label').textContent = `${pro.calendar_id} · ${state.selectedDate}`;
+
+      const busyBlocks = BookingAPI.getAllBusyBlocks(state.selectedDate, state.selectedProId);
+      document.getElementById('dev-busy-list').innerHTML = busyBlocks
+        .map((b) => {
+          const badge =
+            b.status === 'PENDING_LOCAL'
+              ? 'bg-amber-50 text-amber-900 border-amber-300'
+              : b.status === 'LUNCH'
+              ? 'bg-creamAlt text-muted border-travertine'
+              : 'bg-white text-graphite border-travertine';
+          return `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${badge}">
+              <span class="font-mono font-semibold">${b.start} – ${b.end}</span>
+              <span class="truncate ml-2">${b.title}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      const payloadToShow = state.lastSubmittedPayload || buildWorkerPayload();
+      document.getElementById('dev-payload-json').textContent = JSON.stringify(payloadToShow, null, 2);
+    }
+
+    function initDevPanel() {
+      const backdrop = document.getElementById('dev-modal-backdrop');
+      document.getElementById('btn-open-dev').addEventListener('click', () => {
+        updateDevPanel();
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      });
+
+      const closeModal = () => {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      };
+
+      document.getElementById('btn-close-dev').addEventListener('click', closeModal);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal();
+      });
+
+      // Pré-carregador local de fotos com URL.createObjectURL
+      document.querySelectorAll('.dev-photo-input').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          const key = input.dataset.uploadKey;
+          if (!file || !key) return;
+
+          if (customUploadedImages[key]) {
+            URL.revokeObjectURL(customUploadedImages[key]);
+          }
+          customUploadedImages[key] = URL.createObjectURL(file);
+
+          applySmartImagesToStaticElements();
+          renderPortfolio();
+          showToast(`Foto "${key}" aplicada na prévia!`, 'success');
+        });
+      });
+
+      document.getElementById('dev-mode-solo').addEventListener('click', () => {
+        state.isSalonMode = false;
+        state.selectedProId = STUDIO_CONFIG.profissionais[0].id;
+        if (state.currentStepId === 'profissional') state.currentStepId = 'servicos';
+        renderBooking();
+        showToast('Modo alterado: Manicure Solo (1 agenda).');
+      });
+
+      document.getElementById('dev-mode-salon').addEventListener('click', () => {
+        state.isSalonMode = true;
+        renderBooking();
+        showToast('Modo alterado: Salão (3 profissionais).');
+      });
+
+      document.getElementById('dev-simulate-conflict').addEventListener('change', (e) => {
+        state.simulateConflict = e.target.checked;
+        showToast(state.simulateConflict ? 'Simulação de conflito ATIVADA.' : 'Simulação de conflito desativada.');
+      });
+
+      document.getElementById('dev-clear-pending').addEventListener('click', () => {
+        BookingAPI.clearAllPending();
+        renderBooking();
+        showToast('Reservas [PENDENTE] limpas da agenda simulada.', 'success');
+      });
+    }
+
+    function initMobileMenu() {
+      const btn = document.getElementById('btn-mobile-menu');
+      const menu = document.getElementById('mobile-menu');
+      btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => menu.classList.add('hidden'));
+      });
+    }
+
+    /* ============================================================================
+       9. INICIALIZAÇÃO GERAL
+    ============================================================================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-next-step').addEventListener('click', handleNextStep);
+      document.getElementById('btn-prev-step').addEventListener('click', handlePrevStep);
+
+      applySmartImagesToStaticElements();
+      ensureValidSelectedDate();
+      renderPortfolio();
+      renderReviews();
+      renderBooking();
+      initMap();
+      initDevPanel();
+      initMobileMenu();
+    });
+  </script>
+</body>
+</html>
