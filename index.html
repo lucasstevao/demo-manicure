@@ -318,16 +318,16 @@
     </div>
   </section>
 
-  <!-- ==================== 5. AGENDAMENTO ONLINE (4 PASSOS) ==================== -->
+  <!-- ==================== 5. AGENDAMENTO ONLINE (CONSULTA DIRETA WHATSAPP) ==================== -->
   <section id="agendar" class="py-16 sm:py-24 bg-cream">
     <div class="max-w-3xl mx-auto px-4 sm:px-6">
       <div class="text-center mb-10">
-        <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">Agenda Conectada</span>
+        <span class="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">Consulta Rápida</span>
         <h2 class="font-serif text-3xl sm:text-5xl font-medium text-espresso uppercase tracking-wide mt-2">
-          AGENDE SEU HORÁRIO
+          CHEQUE A DISPONIBILIDADE
         </h2>
         <p class="text-sm text-muted mt-3 max-w-lg mx-auto">
-          Escolha seus procedimentos, consulte os horários livres em tempo real e confirme direto no WhatsApp sem precisar criar conta.
+          Escolha seus procedimentos, marque a data e o horário desejados e clique em checar disponibilidade para enviar tudo pronto no WhatsApp.
         </p>
       </div>
 
@@ -1271,7 +1271,7 @@
           renderBooking();
           document.getElementById('agendar').scrollIntoView({ behavior: 'smooth' });
           const srv = STUDIO_CONFIG.servicos.find((s) => s.id === srvId);
-          if (srv) showToast(`"${srv.nome}" pré-selecionado no agendamento.`, 'success');
+          if (srv) showToast(`"${srv.nome}" selecionado! Escolha a data para checar disponibilidade.`, 'success');
         });
       });
     }
@@ -1308,11 +1308,11 @@
       const percent = Math.round(((stepIndex + 1) / totalSteps) * 100);
 
       const stepNames = {
-        servicos: 'Serviços',
+        servicos: 'Procedimentos',
         profissional: 'Profissional',
-        horario: 'Data e Horário',
+        horario: 'Data e Preferência',
         dados: 'Seus Dados',
-        sucesso: 'Pré-reserva [PENDENTE]'
+        sucesso: 'Mensagem Pronta no WhatsApp'
       };
 
       document.getElementById('step-indicator-label').textContent = `Etapa ${stepIndex + 1} de ${totalSteps} · ${stepNames[state.currentStepId]}`;
@@ -1431,24 +1431,60 @@
       });
     }
 
+    function getPreferenceSlots(dateStr, totalDurationMin) {
+      const dateObj = new Date(`${dateStr}T12:00:00`);
+      const schedule = STUDIO_CONFIG.expediente[dateObj.getDay()];
+      if (!schedule) return [];
+
+      const toMinutes = (t) => {
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+      };
+      const toTimeStr = (min) =>
+        `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+      const openMin = toMinutes(schedule.inicio);
+      const closeMin = toMinutes(schedule.fim);
+      const lunchStart = schedule.almocoInicio ? toMinutes(schedule.almocoInicio) : null;
+      const lunchEnd = schedule.almocoFim ? toMinutes(schedule.almocoFim) : null;
+
+      const slots = [];
+      for (let start = openMin; start + totalDurationMin <= closeMin; start += 30) {
+        const end = start + totalDurationMin;
+        if (lunchStart !== null && lunchEnd !== null && start < lunchEnd && end > lunchStart) continue;
+        slots.push({
+          time: toTimeStr(start),
+          endServiceTime: toTimeStr(end)
+        });
+      }
+      return slots;
+    }
+
     function renderStepDateTime(container) {
       ensureValidSelectedDate();
       const days = getUpcomingDays();
       const totals = getTotals();
       const slots = state.selectedDate
-        ? BookingAPI.getAvailableSlots(state.selectedDate, totals.duracaoMin, state.selectedProId)
+        ? getPreferenceSlots(state.selectedDate, totals.duracaoMin)
         : [];
 
-      if (state.selectedTime && !slots.some((s) => s.time === state.selectedTime)) {
+      const quickPeriods = [
+        { id: 'Qualquer horário (Manhã)', label: 'Manhã (qualquer horário)' },
+        { id: 'Qualquer horário (Tarde)', label: 'Tarde (qualquer horário)' },
+        { id: 'Qualquer horário disponível', label: 'Tanto faz o horário' }
+      ];
+
+      const isQuickPeriod = quickPeriods.some((p) => p.id === state.selectedTime);
+      if (state.selectedTime && !isQuickPeriod && !slots.some((s) => s.time === state.selectedTime)) {
         state.selectedTime = null;
       }
 
       container.innerHTML = `
         <div class="animate-fade-up">
           <div class="mb-4">
-            <h3 class="font-serif text-2xl font-medium text-espresso">Escolha o dia e horário</h3>
+            <h3 class="font-serif text-2xl font-medium text-espresso">Escolha a data e preferência de horário</h3>
             <p class="text-xs sm:text-sm text-muted mt-1">
-              Horários livres para <strong>${formatDuration(totals.duracaoMin)}</strong> (+ ${STUDIO_CONFIG.bufferLimpezaMin} min de higienização).
+              Duração estimada: <strong>${formatDuration(totals.duracaoMin)}</strong>. A disponibilidade final será confirmada no WhatsApp.
             </p>
           </div>
 
@@ -1473,8 +1509,28 @@
               .join('')}
           </div>
 
+          <div class="mb-5">
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted mb-2.5">Ou prefere por período?</p>
+            <div class="flex flex-wrap gap-2">
+              ${quickPeriods
+                .map((p) => {
+                  const selected = state.selectedTime === p.id;
+                  return `
+                    <button type="button" data-time="${p.id}" class="time-pill px-3.5 py-2 rounded-full border text-xs font-semibold transition-all ${
+                      selected
+                        ? 'bg-gold text-white border-gold shadow-sm'
+                        : 'bg-white hover:bg-creamAlt text-espresso border-blush'
+                    }">
+                      ${p.label}
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted mb-3">Horários disponíveis</p>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted mb-3">Horário de preferência</p>
             ${
               slots.length > 0
                 ? `<div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
@@ -1495,7 +1551,7 @@
                       .join('')}
                   </div>`
                 : `<div class="p-5 rounded-2xl bg-creamAlt border border-blush text-center">
-                    <p class="text-sm font-semibold text-espresso">Sem janela livre para ${formatDuration(totals.duracaoMin)} nesta data</p>
+                    <p class="text-sm font-semibold text-espresso">Não atendemos nesta data</p>
                     <p class="text-xs text-muted mt-1">Tente selecionar outra data acima.</p>
                   </div>`
             }
@@ -1523,18 +1579,21 @@
       const totals = getTotals();
       const pro = STUDIO_CONFIG.profissionais.find((p) => p.id === state.selectedProId);
       const dayObj = getUpcomingDays().find((d) => d.dateStr === state.selectedDate);
+      const timeDisplay = state.selectedTime && /^\d{2}:\d{2}$/.test(state.selectedTime)
+        ? `às ${state.selectedTime}`
+        : `· ${state.selectedTime || ''}`;
 
       container.innerHTML = `
         <div class="animate-fade-up space-y-5">
           <div>
-            <h3 class="font-serif text-2xl font-medium text-espresso">Seus dados para reserva</h3>
-            <p class="text-xs sm:text-sm text-muted mt-1">Sem cadastro ou senha. Vamos travar seu horário e abrir o WhatsApp com o resumo pronto.</p>
+            <h3 class="font-serif text-2xl font-medium text-espresso">Seus dados para checar disponibilidade</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1">Sem cadastro ou senha. Ao clicar no botão abaixo, abriremos o WhatsApp com sua mensagem já pronta.</p>
           </div>
 
           <div class="p-4 rounded-2xl bg-cream border border-blush text-xs sm:text-sm space-y-1.5">
             <div class="flex justify-between gap-2">
-              <span class="text-muted">Data e hora:</span>
-              <span class="font-semibold text-espresso">${dayObj ? dayObj.fullLabel : state.selectedDate} às ${state.selectedTime}</span>
+              <span class="text-muted">Data e preferência:</span>
+              <span class="font-semibold text-espresso text-right">${dayObj ? dayObj.fullLabel : state.selectedDate} ${timeDisplay}</span>
             </div>
             ${state.isSalonMode ? `<div class="flex justify-between gap-2"><span class="text-muted">Profissional:</span><span class="font-semibold text-espresso">${pro.nome}</span></div>` : ''}
             <div class="flex justify-between gap-2">
@@ -1549,12 +1608,12 @@
 
           <div class="space-y-4">
             <div>
-              <label for="input-name" class="block text-xs font-semibold text-espresso mb-1.5">Nome completo *</label>
+              <label for="input-name" class="block text-xs font-semibold text-espresso mb-1.5">Seu nome *</label>
               <input id="input-name" type="text" value="${state.clientName}" placeholder="Ex: Ana Paula Silva" class="w-full px-4 py-3 rounded-xl border border-blush bg-white text-sm text-espresso focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15" />
             </div>
 
             <div>
-              <label for="input-phone" class="block text-xs font-semibold text-espresso mb-1.5">WhatsApp *</label>
+              <label for="input-phone" class="block text-xs font-semibold text-espresso mb-1.5">Seu WhatsApp (opcional)</label>
               <input id="input-phone" type="tel" inputmode="numeric" maxlength="15" value="${state.clientPhone}" placeholder="(11) 99999-0000" class="w-full px-4 py-3 rounded-xl border border-blush bg-white text-sm text-espresso focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15" />
             </div>
 
@@ -1563,23 +1622,23 @@
               <textarea id="input-notes" rows="2" placeholder="Ex: Tenho 1 unha quebrada ou gostaria de micro francesinha..." class="w-full px-4 py-3 rounded-xl border border-blush bg-white text-sm text-espresso focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15">${state.clientNotes}</textarea>
             </div>
 
-            ${
-              totals.exigeSinal
-                ? `<label class="flex items-start gap-3 p-4 rounded-2xl bg-amber-50/70 border border-amber-200 cursor-pointer">
-                    <input id="input-deposit" type="checkbox" ${state.acceptedDeposit ? 'checked' : ''} class="mt-1 w-4 h-4 accent-[#A68362] rounded" />
-                    <span class="text-xs text-amber-950 leading-relaxed">
-                      <strong>Ciência de sinal Pix (${formatBRL(totals.valorSinal)}):</strong> Para procedimentos longos de alongamento/manutenção, a confirmação definitiva no WhatsApp requer o sinal de ${formatBRL(totals.valorSinal)} (abatido do total no atendimento).
-                    </span>
-                  </label>`
-                : ''
-            }
+            <div class="text-left bg-cream border border-blush rounded-2xl p-4 space-y-2">
+              <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Prévia da mensagem no WhatsApp</p>
+              <pre id="wpp-live-preview" class="text-xs text-espresso whitespace-pre-wrap font-sans leading-relaxed">${buildWhatsAppMessage()}</pre>
+            </div>
           </div>
         </div>
       `;
 
       const btnNext = document.getElementById('btn-next-step');
+      const previewEl = document.getElementById('wpp-live-preview');
+      const refreshPreview = () => {
+        if (previewEl) previewEl.textContent = buildWhatsAppMessage();
+      };
+
       document.getElementById('input-name').addEventListener('input', (e) => {
         state.clientName = e.target.value;
+        refreshPreview();
         updateFooterState(btnNext);
         updateDevPanel();
       });
@@ -1591,52 +1650,47 @@
         else if (digits.length > 0) digits = `(${digits}`;
         e.target.value = digits;
         state.clientPhone = digits;
+        refreshPreview();
         updateFooterState(btnNext);
         updateDevPanel();
       });
 
       document.getElementById('input-notes').addEventListener('input', (e) => {
         state.clientNotes = e.target.value;
+        refreshPreview();
         updateDevPanel();
       });
-
-      const depositEl = document.getElementById('input-deposit');
-      if (depositEl) {
-        depositEl.addEventListener('change', (e) => {
-          state.acceptedDeposit = e.target.checked;
-          updateFooterState(btnNext);
-        });
-      }
     }
 
-    function buildWhatsAppMessage(code) {
+    function buildWhatsAppMessage() {
       const totals = getTotals();
       const pro = STUDIO_CONFIG.profissionais.find((p) => p.id === state.selectedProId);
       const dayObj = getUpcomingDays().find((d) => d.dateStr === state.selectedDate);
       const servicesText = getSelectedServices().map((s) => s.nome).join(' + ');
+      const timeLabel = state.selectedTime && /^\d{2}:\d{2}$/.test(state.selectedTime)
+        ? `às ${state.selectedTime}`
+        : `(${state.selectedTime || 'a combinar'})`;
 
       const lines = [
-        `Olá! Fiz uma pré-reserva pelo site do *${STUDIO_CONFIG.nome}* ✨`,
+        `Olá! Vim pelo site do *${STUDIO_CONFIG.nome}* e gostaria de checar a disponibilidade ✨`,
         ``,
-        `📌 *Código:* ${code}`,
-        `👩 *Cliente:* ${state.clientName.trim()}`,
-        `💅 *Serviços:* ${servicesText}`,
-        `📅 *Data/Hora:* ${dayObj ? dayObj.fullLabel : state.selectedDate} às ${state.selectedTime}`,
+        `👩 *Nome:* ${state.clientName.trim() || '(seu nome)'}`,
+        `💅 *Procedimento(s):* ${servicesText}`,
+        `📅 *Data desejada:* ${dayObj ? dayObj.fullLabel : state.selectedDate} ${timeLabel}`,
         `⏱ *Duração estimada:* ${formatDuration(totals.duracaoMin)}`,
         `💰 *Valor estimado:* ${formatBRL(totals.preco)}`
       ];
 
-      if (state.isSalonMode) lines.splice(4, 0, `✨ *Profissional:* ${pro.nome}`);
-      if (state.clientNotes.trim()) lines.push(`📝 *Obs:* ${state.clientNotes.trim()}`);
-      if (totals.exigeSinal) lines.push(`💳 *Sinal Pix:* Ciente do sinal de ${formatBRL(totals.valorSinal)} para confirmação.`);
-      lines.push(``, `Pode confirmar meu horário, por favor?`);
+      if (state.isSalonMode) lines.splice(3, 0, `✨ *Profissional:* ${pro.nome}`);
+      if (state.clientPhone.trim()) lines.push(`📱 *Contato:* ${state.clientPhone.trim()}`);
+      if (state.clientNotes.trim()) lines.push(`📝 *Observação:* ${state.clientNotes.trim()}`);
+      lines.push(``, `Vocês têm esse horário disponível?`);
 
       return lines.join('\n');
     }
 
     function renderStepSuccess(container) {
-      const res = state.lastBookingResult;
-      const wppMessage = buildWhatsAppMessage(res.code);
+      const wppMessage = buildWhatsAppMessage();
       const wppUrl = `https://wa.me/${STUDIO_CONFIG.whatsapp}?text=${encodeURIComponent(wppMessage)}`;
 
       container.innerHTML = `
@@ -1646,18 +1700,13 @@
           </div>
 
           <div>
-            <span class="inline-block text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 px-3 py-1 rounded-full mb-2">
-              Status: [PENDENTE] · ${res.code}
+            <span class="inline-block text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full mb-2">
+              WhatsApp pronto para envio
             </span>
-            <h3 class="font-serif text-3xl font-medium text-espresso">Horário pré-reservado!</h3>
+            <h3 class="font-serif text-3xl font-medium text-espresso">Abrimos seu WhatsApp!</h3>
             <p class="text-xs sm:text-sm text-muted mt-1 max-w-md mx-auto">
-              Seu horário foi gravado temporariamente na agenda. Envie a mensagem abaixo no WhatsApp para confirmar.
+              Basta enviar a mensagem pronta para checarmos a disponibilidade e confirmarmos seu horário.
             </p>
-          </div>
-
-          <div class="inline-flex items-center gap-2 bg-cream border border-blush px-4 py-2 rounded-full text-xs font-semibold text-espresso">
-            <span>⏳ Validade da pré-reserva:</span>
-            <span id="ttl-countdown" class="font-mono text-goldDark text-sm font-bold">45:00</span>
           </div>
 
           <div class="text-left bg-cream border border-blush rounded-2xl p-4 space-y-2">
@@ -1667,7 +1716,7 @@
 
           <div class="flex flex-col sm:flex-row gap-3 pt-1">
             <a href="${wppUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1FB858] text-white font-semibold py-3.5 px-5 rounded-full shadow-sm transition-all active:scale-[0.98] text-sm">
-              <span>Confirmar no WhatsApp</span>
+              <span>Abrir WhatsApp novamente</span>
             </a>
             <button id="btn-copy-wpp" type="button" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-creamAlt text-espresso border border-blush font-semibold py-3.5 px-5 rounded-full transition-colors text-sm">
               <span>Copiar mensagem</span>
@@ -1675,21 +1724,10 @@
           </div>
 
           <button id="btn-new-booking" type="button" class="text-xs font-semibold text-goldDark hover:underline pt-2">
-            ← Fazer outro agendamento (e testar horário travado)
+            ← Fazer outra consulta de disponibilidade
           </button>
         </div>
       `;
-
-      if (state.countdownInterval) clearInterval(state.countdownInterval);
-      let remainingSec = STUDIO_CONFIG.ttlPendenteMin * 60;
-      const countdownEl = document.getElementById('ttl-countdown');
-      state.countdownInterval = setInterval(() => {
-        remainingSec = Math.max(0, remainingSec - 1);
-        const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
-        const s = String(remainingSec % 60).padStart(2, '0');
-        if (countdownEl) countdownEl.textContent = `${m}:${s}`;
-        if (remainingSec === 0) clearInterval(state.countdownInterval);
-      }, 1000);
 
       document.getElementById('btn-copy-wpp').addEventListener('click', () => {
         const temp = document.createElement('textarea');
@@ -1708,7 +1746,6 @@
       });
 
       document.getElementById('btn-new-booking').addEventListener('click', () => {
-        if (state.countdownInterval) clearInterval(state.countdownInterval);
         state.currentStepId = 'servicos';
         state.selectedTime = null;
         renderBooking();
@@ -1729,21 +1766,26 @@
              <span class="font-bold text-goldDark">${formatBRL(totals.preco)}</span>`;
 
       let canAdvance = false;
+      const isFinalStep = state.currentStepId === 'dados';
+
       if (state.currentStepId === 'servicos') {
         canAdvance = totals.count > 0;
-        btnNext.textContent = 'Continuar';
+        btnNext.textContent = 'Escolher data';
       } else if (state.currentStepId === 'profissional') {
         canAdvance = Boolean(state.selectedProId);
-        btnNext.textContent = 'Ver horários';
+        btnNext.textContent = 'Escolher data';
       } else if (state.currentStepId === 'horario') {
         canAdvance = Boolean(state.selectedDate && state.selectedTime);
         btnNext.textContent = 'Continuar';
-      } else if (state.currentStepId === 'dados') {
-        const phoneDigits = state.clientPhone.replace(/\D/g, '');
-        const depositOk = !totals.exigeSinal || state.acceptedDeposit;
-        canAdvance = state.clientName.trim().length >= 3 && phoneDigits.length >= 10 && depositOk;
-        btnNext.textContent = 'Pré-reservar horário';
+      } else if (isFinalStep) {
+        canAdvance = state.clientName.trim().length >= 2;
+        btnNext.textContent = 'Checar disponibilidade no WhatsApp';
       }
+
+      btnNext.classList.toggle('bg-[#25D366]', isFinalStep);
+      btnNext.classList.toggle('hover:bg-[#1FB858]', isFinalStep);
+      btnNext.classList.toggle('bg-espresso', !isFinalStep);
+      btnNext.classList.toggle('hover:bg-goldDark', !isFinalStep);
 
       btnNext.disabled = !canAdvance;
     }
@@ -1776,23 +1818,13 @@
       const idx = flow.indexOf(state.currentStepId);
 
       if (state.currentStepId === 'dados') {
-        const btnNext = document.getElementById('btn-next-step');
-        btnNext.disabled = true;
-        btnNext.textContent = 'Verificando agenda...';
+        const wppMessage = buildWhatsAppMessage();
+        const wppUrl = `https://wa.me/${STUDIO_CONFIG.whatsapp}?text=${encodeURIComponent(wppMessage)}`;
+        window.open(wppUrl, '_blank', 'noopener,noreferrer');
 
-        const response = await BookingAPI.createPendingBooking(buildWorkerPayload(), state.simulateConflict);
-        if (!response.ok) {
-          showToast(response.message, 'error');
-          state.selectedTime = null;
-          state.currentStepId = 'horario';
-          renderBooking();
-          return;
-        }
-
-        state.lastBookingResult = response;
         state.currentStepId = 'sucesso';
         renderBooking();
-        showToast(`Pré-reserva ${response.code} gravada na agenda!`, 'success');
+        showToast('Redirecionando para o WhatsApp com sua mensagem pronta!', 'success');
         return;
       }
 
